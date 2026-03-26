@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sneakers — Fall Limited Edition</title>
+
+  <!-- Google Fonts : Kumbh Sans (poids 400 et 700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS (CDN Play) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Configuration Tailwind : couleurs et police du style guide -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            kumbh: ["Kumbh Sans", "sans-serif"],
+          },
+          colors: {
+            orange: {
+              DEFAULT: "hsl(26,100%,55%)",
+              pale: "hsl(25,100%,94%)",
+            },
+            blue: {
+              vdark: "hsl(220,13%,13%)",
+              dgray: "hsl(219,9%,45%)",
+              gray: "hsl(220,14%,75%)",
+              lgray: "hsl(223,64%,98%)",
+            },
+          },
+          screens: {
+            xs: "375px",
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Styles personnalisés non couverts par Tailwind -->
+  <style>
+    /* ----- Reset & base ----- */
+    * { box-sizing: border-box; }
+    body { font-family: "Kumbh Sans", sans-serif; }
+
+    /* ----- Thumbnail active border ----- */
+    .thumb-active {
+      border: 2px solid hsl(26, 100%, 55%);
+      opacity: 1 !important;
+    }
+    .thumb-active img { opacity: 0.4; }
+
+    
+    #mobile-overlay {
+      background: rgba(0,0,0,0.75);
+      transition: opacity 0.3s;
+    }
+
+    
+    #lightbox-overlay {
+      background: rgba(0,0,0,0.75);
+    }
+
+    /* ----- Transition panier ----- */
+    #cart-dropdown {
+      transform-origin: top right;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    #cart-dropdown.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+    }
+    #cart-dropdown:not(.hidden) {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ----- Badge panier ----- */
+    #cart-badge {
+      background: hsl(26,100%,55%);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* ----- Hover thumbnail ----- */
+    .thumb-item { cursor: pointer; border-radius: 0.5rem; overflow: hidden; }
+    .thumb-item:not(.thumb-active):hover img { opacity: 0.6; }
+
+    /* ----- Hover states nav links ----- */
+    .nav-link {
+      position: relative;
+      padding-bottom: 2px;
+    }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      bottom: -28px;
+      left: 0; right: 0;
+      height: 4px;
+      background: hsl(26,100%,55%);
+      transform: scaleX(0);
+      transition: transform 0.2s;
+    }
+    .nav-link:hover::after { transform: scaleX(1); }
+    .nav-link:hover { color: hsl(220,13%,13%); }
+  </style>
+</head>
+
+<body class="bg-white font-kumbh text-blue-vdark">
+
+  <!-- 
+       OVERLAY MENU MOBILE (fond sombre à gauche du drawer)
+  -->
+  <div
+    id="mobile-overlay"
+    class="fixed inset-0 z-40 hidden opacity-0"
+    aria-hidden="true"
+  ></div>
+
+  <!-- 
+       MENU MOBILE 
+      
+   -->
+  <nav
+    id="mobile-menu"
+    class="fixed top-0 left-0 h-full w-64 bg-white z-50 p-8 pt-12 shadow-xl
+           translate-x-[-100%] transition-transform duration-300"
+    aria-label="Navigation mobile"
+  >
+    <!-- Bouton fermeture -->
+    <button
+      id="close-menu-btn"
+      class="absolute top-6 left-6 text-blue-dgray hover:text-blue-vdark"
+      aria-label="Fermer le menu"
+    >
+      <!-- Icône ✕ SVG inline -->
+      <svg width="14" height="15" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="m11.596.782 2.122 2.122L9.12 7.499l4.597 4.597-2.122 2.122L7 9.62l-4.595
+             4.597-2.122-2.122L4.878 7.5.282 2.904 2.404.782l4.595 4.596L11.596.782Z"
+          fill="currentColor"
+          fill-rule="evenodd"
+        />
+      </svg>
+    </button>
+
+    <!-- Liens de navigation -->
+    <ul class="flex flex-col gap-6 mt-4">
+      <li><a href="#" class="font-bold text-lg hover:text-orange">Collections</a></li>
+      <li><a href="#" class="font-bold text-lg hover:text-orange">Men</a></li>
+      <li><a href="#" class="font-bold text-lg hover:text-orange">Women</a></li>
+      <li><a href="#" class="font-bold text-lg hover:text-orange">About</a></li>
+      <li><a href="#" class="font-bold text-lg hover:text-orange">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- 
+       EN-TÊTE / NAVBAR
+   -->
+  <header class="relative border-b border-blue-gray/40">
+    <div class="max-w-[1110px] mx-auto px-6 flex items-center gap-4 h-[69px] lg:h-[89px]">
+
+      <!-- Hamburger (mobile uniquement) -->
+      <button
+        id="open-menu-btn"
+        class="lg:hidden mr-2 text-blue-dgray hover:text-blue-vdark"
+        aria-label="Ouvrir le menu"
+      >
+        <!-- Icône hamburger SVG inline -->
+        <svg width="16" height="15" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M16 12v3H0v-3h16Zm0-6v3H0V6h16Zm0-6v3H0V0h16Z"
+            fill="currentColor"
+            fill-rule="evenodd"
+          />
+        </svg>
+      </button>
+
+      <!-- Logo -->
+      <a href="#" class="text-2xl font-bold tracking-tight text-blue-vdark mr-6 lg:mr-12">
+        sneakers
+      </a>
+
+      <!-- Navigation desktop (cachée sur mobile) -->
+      <nav class="hidden lg:flex items-center gap-8 h-full" aria-label="Navigation principale">
+        <a href="#" class="nav-link text-blue-dgray text-sm">Collections</a>
+        <a href="#" class="nav-link text-blue-dgray text-sm">Men</a>
+        <a href="#" class="nav-link text-blue-dgray text-sm font-bold text-blue-vdark">Women</a>
+        <a href="#" class="nav-link text-blue-dgray text-sm">About</a>
+        <a href="#" class="nav-link text-blue-dgray text-sm">Contact</a>
+      </nav>
+
+      <!-- Actions droite : panier + avatar -->
+      <div class="ml-auto flex items-center gap-5 lg:gap-6">
+
+        <!-- Bouton panier avec badge -->
+        <div class="relative">
+          <button
+            id="cart-toggle-btn"
+            class="text-blue-dgray hover:text-blue-vdark relative"
+            aria-label="Ouvrir le panier"
+            aria-expanded="false"
+          >
+            <!-- Icône panier SVG inline -->
+            <svg width="22" height="20" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M20.925 3.641H3.863L3.61.816A.896.896 0 0 0 2.717 0H.897a.896.896 0 1
+                   0 0 1.792h1.031l1.666 14.98a2.689 2.689 0 1 0 2.595 1.531h7.808a2.689
+                   2.689 0 1 0 2.595-1.531l-.221-1.987h2.076a.896.896 0 0 0 .87-.683l1.716-7.51a.896.896
+                   0 0 0-.87-1.108ZM6.554 15.88a.897.897 0 1 1 0-1.794.897.897 0 0 1 0 1.794Zm10.16
+                   0a.897.897 0 1 1 0-1.794.897.897 0 0 1 0 1.794Zm1.179-6.176H5.573L4.72 4.28h16.36l-1.187
+                   5.424Z"
+                fill="currentColor"
+                fill-rule="evenodd"
+              />
+            </svg>
+            <!-- Badge quantité (caché si panier vide) -->
+            <span
+              id="cart-badge"
+              class="absolute -top-2 -right-2 hidden"
+              aria-live="polite"
+            >0</span>
+          </button>
+
+          <!-- 
+               DROPDOWN PANIER
+           -->
+          <div
+            id="cart-dropdown"
+            class="hidden absolute right-[-120%] translate-x-1/2 lg:right-[-5rem] lg:translate-x-0
+       top-[3.5rem] w-[calc(100vw-4rem)] max-w-[360px] bg-white rounded-xl shadow-2xl z-50
+                   overflow-hidden"
+            role="dialog"
+            aria-label="Panier"
+          >
+            <!-- En-tête du panier -->
+            <div class="px-6 py-5 border-b border-blue-gray/30">
+              <h2 class="font-bold text-blue-vdark">Cart</h2>
+            </div>
+
+            <!-- Corps du panier -->
+            <div id="cart-body" class="p-6 min-h-[130px] flex flex-col justify-center">
+              <!-- Contenu injecté dynamiquement par JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Avatar utilisateur -->
+        <button
+          class="w-8 h-8 lg:w-10 lg:h-10 rounded-full overflow-hidden
+                 border-2 border-transparent hover:border-orange transition-colors"
+          aria-label="Profil utilisateur"
+        >
+          <!-- Avatar placeholder — cercle coloré stylisé -->
+          <img
+            src="images/image-avatar.png"
+            alt="Avatar utilisateur"
+            class="w-full h-full object-cover"
+          />
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 
+       CONTENU PRINCIPAL
+   -->
+  <main class="max-w-[1110px] mx-auto px-0 lg:px-6 lg:py-20">
+    <div class="flex flex-col lg:flex-row lg:gap-28 lg:items-center">
+
+      <!-- 
+                 GALERIE PRODUIT (gauche sur desktop, pleine largeur sur mobile)
+      
+      -->
+      <section
+        class="lg:w-[445px] lg:flex-shrink-0"
+        aria-label="Galerie du produit"
+      >
+        <!-- Image principale -->
+        <div class="relative group">
+          <img
+            id="main-image"
+            src="images/image-product-1.jpg"
+            alt="Fall Limited Edition Sneakers — vue principale"
+            class="w-full aspect-square object-cover lg:rounded-2xl cursor-pointer"
+            data-index="0"
+          />
+
+          <!-- Flèches navigation mobile (cachées sur desktop) -->
+          <button
+            id="prev-btn-mobile"
+            class="lg:hidden absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10
+                   rounded-full bg-white flex items-center justify-center shadow-md
+                   hover:text-orange transition-colors"
+            aria-label="Image précédente"
+          >
+            <!-- Chevron gauche -->
+            <svg width="12" height="18" xmlns="http://www.w3.org/2000/svg">
+              <path d="M11 1 3 9l8 8" stroke="currentColor" stroke-width="3"
+                    fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button
+            id="next-btn-mobile"
+            class="lg:hidden absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10
+                   rounded-full bg-white flex items-center justify-center shadow-md
+                   hover:text-orange transition-colors"
+            aria-label="Image suivante"
+          >
+            <!-- Chevron droit -->
+            <svg width="12" height="18" xmlns="http://www.w3.org/2000/svg">
+              <path d="M1 1l8 8-8 8" stroke="currentColor" stroke-width="3"
+                    fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Thumbnails (cachés sur mobile) -->
+        <div
+          id="thumbnails"
+          class="hidden lg:grid grid-cols-4 gap-4 mt-6"
+          aria-label="Miniatures du produit"
+        >
+          <!-- Les 4 thumbnails sont générées via JS (voir app.js → renderThumbnails) -->
+        </div>
+      </section>
+
+      <!-- INFOS PRODUIT (droite sur desktop) -->
+      <section
+        class="px-6 pt-6 pb-10 lg:px-0 lg:pt-0 lg:pb-0 lg:flex-1"
+        aria-labelledby="product-title"
+      >
+        <!-- Marque -->
+        <p class="text-orange font-bold uppercase tracking-[0.15em] text-xs mb-3">
+          Sneaker Company
+        </p>
+
+        <!-- Titre -->
+        <h1
+          id="product-title"
+          class="text-blue-vdark font-bold text-[1.75rem] lg:text-[2.75rem]
+                 leading-tight mb-4 lg:mb-6"
+        >
+          Fall Limited Edition Sneakers
+        </h1>
+
+        <!-- Description -->
+        <p class="text-blue-dgray text-sm lg:text-base leading-relaxed mb-6 lg:mb-8">
+          These low-profile sneakers are your perfect casual wear companion.
+          Featuring a durable rubber outer sole, they'll withstand everything
+          the weather can offer.
+        </p>
+
+        <!-- Bloc prix -->
+        <div class="flex lg:flex-col items-center lg:items-start gap-4 lg:gap-2 mb-6 lg:mb-8">
+          <div class="flex items-center gap-4">
+            <!-- Prix remisé -->
+            <span class="text-blue-vdark font-bold text-2xl lg:text-[1.75rem]">
+              $125.00
+            </span>
+            <!-- Badge réduction -->
+            <span
+              class="bg-orange-pale text-orange font-bold text-sm
+                     px-3 py-1 rounded-md"
+            >
+              50%
+            </span>
+          </div>
+          <!-- Prix barré -->
+          <span
+            class="ml-auto lg:ml-0 text-blue-gray font-bold text-sm line-through"
+          >
+            $250.00
+          </span>
+        </div>
+
+        <!-- Contrôles quantité + bouton Add to cart -->
+        <div class="flex flex-col lg:flex-row gap-4">
+
+          <!-- Sélecteur de quantité -->
+          <div
+            class="flex items-center justify-between bg-blue-lgray rounded-xl px-5 py-4
+                   lg:w-40 lg:flex-shrink-0"
+            role="group"
+            aria-label="Quantité"
+          >
+            <button
+              id="qty-decrease-btn"
+              class="text-orange hover:text-orange/60 font-bold text-lg w-5 h-5
+                     flex items-center justify-center transition-opacity"
+              aria-label="Diminuer la quantité"
+            >
+              <!-- Icône moins SVG inline -->
+              <svg width="12" height="4" xmlns="http://www.w3.org/2000/svg">
+                <path d="M11.357 3.332A.641.641 0 0 0 12 2.69V.643A.641.641 0 0 0
+                         11.357 0H.643A.641.641 0 0 0 0 .643v2.046c0 .357.287.643.643.643h10.714Z"
+                  fill="currentColor" fill-rule="evenodd"/>
+              </svg>
+            </button>
+
+            <span
+              id="qty-display"
+              class="font-bold text-blue-vdark text-base min-w-[20px] text-center"
+              aria-live="polite"
+            >0</span>
+
+            <button
+              id="qty-increase-btn"
+              class="text-orange hover:text-orange/60 font-bold text-lg w-5 h-5
+                     flex items-center justify-center transition-opacity"
+              aria-label="Augmenter la quantité"
+            >
+              <!-- Icône plus SVG inline -->
+              <svg width="12" height="12" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 7.023V4.977a.641.641 0 0 0-.643-.643h-3.69V.643A.641.641 0 0
+                         0 7.023 0H4.977a.641.641 0 0 0-.643.643v3.69H.643A.641.641 0 0 0
+                         0 4.977v2.046c0 .356.287.643.643.643h3.69v3.691c0 .356.288.643.644.643h2.046a.641.641
+                         0 0 0 .643-.643v-3.69h3.691A.641.641 0 0 0 12 7.022Z"
+                  fill="currentColor" fill-rule="evenodd"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Bouton Add to cart -->
+          <button
+            id="add-to-cart-btn"
+            class="flex items-center justify-center gap-3 bg-orange hover:bg-orange/80
+                   text-white font-bold rounded-xl px-8 py-4 flex-1 shadow-[0_20px_50px_hsl(26,100%,55%,0.35)]
+                   transition-all active:scale-95"
+            aria-label="Ajouter au panier"
+          >
+            <!-- Icône panier SVG inline (blanc) -->
+            <svg width="22" height="20" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20.925 3.641H3.863L3.61.816A.896.896 0 0 0 2.717 0H.897a.896.896 0 1
+                       0 0 1.792h1.031l1.666 14.98a2.689 2.689 0 1 0 2.595 1.531h7.808a2.689
+                       2.689 0 1 0 2.595-1.531l-.221-1.987h2.076a.896.896 0 0 0 .87-.683l1.716-7.51a.896.896
+                       0 0 0-.87-1.108ZM6.554 15.88a.897.897 0 1 1 0-1.794.897.897 0 0 1 0 1.794Zm10.16
+                       0a.897.897 0 1 1 0-1.794.897.897 0 0 1 0 1.794Zm1.179-6.176H5.573L4.72 4.28h16.36l-1.187
+                       5.424Z" fill="white" fill-rule="evenodd"/>
+            </svg>
+            Add to cart
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!--        LIGHTBOX (desktop uniquement, s'ouvre au clic sur l'image principale) -->
+  <div
+    id="lightbox-overlay"
+    class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Galerie agrandie"
+  >
+    <!-- Bouton fermeture lightbox -->
+    <button
+      id="lightbox-close-btn"
+      class="text-white hover:text-orange mb-4 self-end mr-[calc(50%-240px)]
+             lg:mr-[calc(50vw-240px)] transition-colors"
+      aria-label="Fermer la galerie"
+    >
+      <!-- ✕ SVG -->
+      <svg width="14" height="15" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="m11.596.782 2.122 2.122L9.12 7.499l4.597 4.597-2.122 2.122L7 9.62l-4.595
+             4.597-2.122-2.122L4.878 7.5.282 2.904 2.404.782l4.595 4.596L11.596.782Z"
+          fill="currentColor" fill-rule="evenodd"
+        />
+      </svg>
+    </button>
+
+    <!-- Container image + flèches -->
+    <div class="relative w-[480px] max-w-[90vw]">
+      <!-- Image principale du lightbox -->
+      <img
+        id="lightbox-main-image"
+        src=""
+        alt="Vue agrandie du produit"
+        class="w-full aspect-square object-cover rounded-2xl"
+      />
+
+      <!-- Flèche gauche -->
+      <button
+        id="lightbox-prev-btn"
+        class="absolute -left-6 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full
+               bg-white flex items-center justify-center hover:text-orange transition-colors
+               shadow-lg"
+        aria-label="Image précédente"
+      >
+        <svg width="12" height="18" xmlns="http://www.w3.org/2000/svg">
+          <path d="M11 1 3 9l8 8" stroke="currentColor" stroke-width="3"
+                fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <!-- Flèche droite -->
+      <button
+        id="lightbox-next-btn"
+        class="absolute -right-6 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full
+               bg-white flex items-center justify-center hover:text-orange transition-colors
+               shadow-lg"
+        aria-label="Image suivante"
+      >
+        <svg width="12" height="18" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 1l8 8-8 8" stroke="currentColor" stroke-width="3"
+                fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Thumbnails du lightbox -->
+    <div
+      id="lightbox-thumbnails"
+      class="grid grid-cols-4 gap-4 mt-6 w-[360px] max-w-[90vw]"
+      aria-label="Miniatures du lightbox"
+    >
+      <!-- Injectées par JS -->
+    </div>
+  </div>
+
+  <!-- SCRIPT PRINCIPAL -->
+  <script src="app.js"></script>
+</body>
+</html>
